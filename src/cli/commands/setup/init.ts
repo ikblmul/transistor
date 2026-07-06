@@ -1,9 +1,24 @@
 import { Args, Command } from "@oclif/core";
+import chalk from "chalk";
 import * as fse from "fs-extra";
+import * as os from "os";
 import * as path from "path";
 import * as yaml from "js-yaml";
 import ora from "ora";
 import inquirer from "inquirer";
+
+// ── Palette ───────────────────────────────────────────────────────────────────
+const c = {
+  title:   chalk.bold.blueBright,
+  label:   chalk.cyan,
+  value:   chalk.greenBright,
+  dim:     chalk.gray,
+  success: chalk.green,
+  warn:    chalk.yellow,
+  error:   chalk.red,
+  cyan:    chalk.cyan,
+  divider: chalk.blue("─".repeat(48)),
+};
 
 const EXCLUDE = [
   "node_modules",
@@ -15,7 +30,14 @@ const EXCLUDE = [
   "src/cli",
   ".env",
   "transistor.yml",
+  "CLAUDE.md",
+  "AGENTS.md",
 ];
+
+const AGENT_FILE: Record<string, string> = {
+  claude: "CLAUDE.md",
+  codex: "AGENTS.md",
+};
 
 const copyFilter = (sourceDir: string) => (src: string) => {
   const rel = path.relative(sourceDir, src);
@@ -40,49 +62,104 @@ export default class SetupInit extends Command {
       this.error(`Directory "${projectName}" already exists.`);
     }
 
+    this.log("");
+    this.log(c.title(`  ◆ Transistor — Project Setup`));
+    this.log(c.divider);
+    this.log(`  ${c.label("project")}  ${c.value(projectName)}`);
+    this.log(c.divider);
+    this.log("");
+
     // ── 1. Copy boilerplate structure ─────────────────────────────────────────
-    const structureSpinner = ora("Setup structure...").start();
+    const tmpDir = path.join(os.tmpdir(), `transistor-${Date.now()}`);
+    const structureSpinner = ora({
+      text: c.label("Setup structure..."),
+      color: "cyan",
+    }).start();
     try {
-      fse.mkdirSync(targetDir, { recursive: true });
-      await fse.copy(sourceDir, targetDir, { filter: copyFilter(sourceDir) });
-      structureSpinner.succeed("Setup structure...");
+      await fse.copy(sourceDir, tmpDir, { filter: copyFilter(sourceDir) });
+      await fse.move(tmpDir, targetDir);
+      structureSpinner.succeed(c.success("Setup structure ") + c.dim(`→ ./${projectName}`));
     } catch (err) {
-      structureSpinner.fail("Failed to copy structure");
+      await fse.remove(tmpDir).catch(() => {});
+      structureSpinner.fail(c.error("Failed to copy structure"));
       throw err;
     }
 
     // ── 2. Copy .env ──────────────────────────────────────────────────────────
-    const envSpinner = ora("Copying .env...").start();
+    const envSpinner = ora({
+      text: c.label("Copying .env..."),
+      color: "cyan",
+    }).start();
     const envSrc = path.join(sourceDir, ".env");
     if (fse.existsSync(envSrc)) {
       await fse.copy(envSrc, path.join(targetDir, ".env"));
-      envSpinner.succeed("Copied .env");
+      envSpinner.succeed(c.success("Copied .env"));
     } else {
-      envSpinner.warn(".env not found — skipped");
+      envSpinner.warn(c.warn(".env not found — skipped"));
     }
+
+    this.log("");
 
     // ── 3. Choose AI agent ────────────────────────────────────────────────────
     const { provider } = await inquirer.prompt<{ provider: "claude" | "codex" }>([
       {
         type: "list",
         name: "provider",
-        message: "Which AI agent will you use?",
-        choices: ["claude", "codex"],
+        message: c.label("Which AI agent will you use?"),
+        choices: [
+          { name: `${chalk.greenBright("claude")}`, value: "claude" },
+          { name: `${chalk.blueBright("codex")}`, value: "codex" },
+        ],
       },
     ]);
 
-    // ── 4. Write transistor.yml ───────────────────────────────────────────────
+    // ── 4. Copy AI agent config file ─────────────────────────────────────────
+    const agentFile = AGENT_FILE[provider];
+    const agentSrc = path.join(sourceDir, "CLAUDE.md"); // source is always CLAUDE.md
+    const agentDest = path.join(targetDir, agentFile);
+    const agentSpinner = ora({ text: c.label(`Copying ${agentFile}...`), color: "cyan" }).start();
+    if (fse.existsSync(agentSrc)) {
+      await fse.copy(agentSrc, agentDest);
+      agentSpinner.succeed(c.success(`Copied ${agentFile}`));
+    } else {
+      agentSpinner.warn(c.warn(`${agentFile} not found — skipped`));
+    }
+
+    // ── 5. Choose package manager ─────────────────────────────────────────────
+    const { packageManager } = await inquirer.prompt<{ packageManager: "pnpm" | "npm" | "yarn" }>([
+      {
+        type: "list",
+        name: "packageManager",
+        message: c.label("Which package manager will you use?"),
+        choices: [
+          { name: `${chalk.greenBright("pnpm")}  ${c.dim("(recommended)")}`, value: "pnpm" },
+          { name: `${chalk.blueBright("npm")}`, value: "npm" },
+          { name: `${chalk.cyan("yarn")}`, value: "yarn" },
+        ],
+        default: "pnpm",
+      },
+    ]);
+
+    // ── 5. Write transistor.yml ───────────────────────────────────────────────
     const transistorContent = yaml.dump({
       project: { name: projectName },
       "ai-agent": { provider },
+      tools: { "package-manager": packageManager },
     });
     fse.writeFileSync(path.join(targetDir, "transistor.yml"), transistorContent, "utf8");
 
-    this.log(`\n✓ Project "${projectName}" ready at ./${projectName}`);
-    this.log(`  AI agent : ${provider}`);
-    this.log(`\n  Next steps:`);
-    this.log(`    cd ${projectName}`);
-    this.log(`    pnpm install`);
-    this.log(`    pnpm dev`);
+    // ── Summary ───────────────────────────────────────────────────────────────
+    this.log("");
+    this.log(c.divider);
+    this.log(`  ${c.success("✔")} ${c.title("Project ready!")}  ${c.dim(`→ ./${projectName}`)}`);
+    this.log(c.divider);
+    this.log(`  ${c.label("AI agent        ")}  ${c.value(provider)}`);
+    this.log(`  ${c.label("Package manager ")}  ${c.value(packageManager)}`);
+    this.log(c.divider);
+    this.log(`  ${c.dim("Next steps:")}`);
+    this.log(`  ${c.cyan("$")} ${chalk.white(`cd ${projectName}`)}`);
+    this.log(`  ${c.cyan("$")} ${chalk.white(`${packageManager} install`)}`);
+    this.log(`  ${c.cyan("$")} ${chalk.white(`${packageManager} dev`)}`);
+    this.log("");
   }
 }

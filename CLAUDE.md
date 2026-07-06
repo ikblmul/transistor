@@ -5,16 +5,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-pnpm install          # install dependencies
-pnpm dev              # start dev server (ts-node + nodemon, reloads on src/**/*.ts changes)
-pnpm build            # compile TypeScript → dist/
-pnpm start            # run compiled dist/index.js
-pnpm migrate          # run pending TypeORM migrations
-pnpm migrate:fresh    # drop schema + re-run all migrations from scratch
-pnpm migrate:create -- MigrationName   # scaffold a new migration file
-pnpm seed             # seed admin user, roles, permissions
-pnpm ts-node src/tools/db/seed/permission-role.ts   # reseed permissions + roles only
+transistor setup init <projectName>        # scaffold a new project from this boilerplate
+transistor generate resource <name>        # scaffold all 8 architecture layers for a resource
+transistor vibe                            # AI-assisted vibe coding session (reads transistor.yml for agent)
+
+transistor dev                             # start dev server (ts-node + nodemon)
+transistor build                           # compile TypeScript → dist/
+transistor start                           # run compiled dist/index.js
+transistor migrate                         # run pending TypeORM migrations
+transistor migrate fresh                   # drop schema + re-run all migrations from scratch
+transistor migrate create <MigrationName>  # scaffold a new migration file
+transistor seed                            # seed admin user, roles, permissions
 ```
+
+> `transistor` reads `transistor.yml` → `tools.package-manager` to pick pnpm / npm / yarn.
+> If no `transistor.yml` is found, it defaults to pnpm.
 
 No test suite is configured (`pnpm test` exits with error).
 

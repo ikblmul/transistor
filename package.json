@@ -1,6 +1,6 @@
 {
-  "name": "bidder-node",
-  "version": "1.0.0",
+  "name": "transistor-cli",
+  "version": "v0.0.1",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -13,12 +13,28 @@
     "migrate": "ts-node ./node_modules/typeorm/cli.js migration:run -d ./src/tools/db/ormconfig.ts",
     "migrate:fresh": "ts-node ./node_modules/typeorm/cli.js schema:drop -d ./src/tools/db/ormconfig.ts && ts-node ./node_modules/typeorm/cli.js migration:run -d ./src/tools/db/ormconfig.ts",
     "seed": "ts-node ./src/tools/db/seed/index.ts",
-    "cli": "ts-node src/cli/run.ts"
+    "cli": "FORCE_COLOR=1 ts-node src/cli/run.ts"
   },
   "oclif": {
-    "bin": "craft",
-    "dirname": "craft",
-    "commands": "./src/cli/commands"
+    "bin": "transistor",
+    "dirname": "transistor",
+    "commands": "./src/cli/commands",
+    "topicSeparator": " ",
+    "theme": {
+      "bin": "cyanBright",
+      "version": "greenBright",
+      "sectionHeader": "blueBright",
+      "sectionDescription": "gray",
+      "command": "greenBright",
+      "commandSummary": "gray",
+      "dollarSign": "cyan",
+      "flag": "cyan",
+      "flagDefaultValue": "gray",
+      "flagOptions": "gray",
+      "flagRequired": "redBright",
+      "flagSeparator": "gray",
+      "alias": "gray"
+    }
   },
   "keywords": [],
   "author": "",
@@ -28,6 +44,7 @@
     "@types/pg": "^8.20.0",
     "amqplib": "^2.0.1",
     "argon2": "^0.30.3",
+    "chalk": "^4.1.2",
     "concurrently": "^7.6.0",
     "dotenv": "^16.0.3",
     "express": "^4.18.2",

@@ -16,8 +16,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             source ~/.nvm/nvm.sh
-            cd ~/forestraq-service
+            cd ~/project-name
             git pull origin main
             pnpm install --frozen-lockfile
             pnpm run build
-            pm2 restart forestraq-service
+            pm2 restart project-name

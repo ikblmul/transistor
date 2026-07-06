@@ -1,0 +1,6 @@
+project:
+  name: my-test-app
+ai-agent:
+  provider: claude
+tools:
+  package-manager: pnpm
