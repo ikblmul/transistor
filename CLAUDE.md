@@ -27,6 +27,18 @@ infrastructure → domain → data-sources
 (HTTP/Express)  (logic)   (TypeORM/PostgreSQL)
 ```
 
+**Naming Conventions**
+
+- **Descriptive names** — no single-letter identifiers; name things by what they do (`query` not `q`, `getUserById` not `g`).
+- **camelCase** — variables, object properties, functions, method names. e.g. `thisIsMyObject`, `getById`, `roleRepository`.
+- **PascalCase** — classes and constructors only. e.g. `UserUsecasesImpl`, `RoleRepositoryImpl`, `RabbitMQPublisher`.
+- **No leading/trailing underscores** — `_private` and `private_` are forbidden; JavaScript has no private-by-convention. Use `WeakMap` or `#privateField` if true privacy is needed.
+- **No `self`/`that` aliases** — never save `this` to a variable; use arrow functions or `.bind()` instead.
+- **Filename = default export name** — a file exporting `class UserController` is named `user-controller.ts`; a file exporting `function makeStyleGuide` is named `make-style-guide.ts`. (This project uses kebab-case filenames with PascalCase/camelCase class/function names — both are consistent with this rule.)
+- **camelCase for default function exports**, PascalCase for default class exports.
+- **Acronyms** — all-caps or all-lowercase, never mixed: `SMSContainer`, `HTTPRequests`, or `smsContainer`, `httpRequests`. Never `SmsContainer` or `HttpRequests`.
+- **DB columns** — snake_case at the DB level (enforced by TypeORM `@Column({ name: 'snake_case' })`), camelCase in TypeScript properties.
+
 **Wiring point:** `src/bootstrap.ts` manually composes the entire dependency graph — repositories → usecases → controllers — and passes them into Express. There is no DI container. Every new resource requires wiring in both `bootstrap.ts` and `express.ts`.
 
 **Layers:**
@@ -51,6 +63,7 @@ infrastructure → domain → data-sources
 - Repository: fetch and return raw data. Nothing else.
 - Usecase: validate input (Zod), call repository, map/shape output, apply business rules.
 - Controller: parse request, call one usecase, return HTTP response. No data transformation.
+- event: 
 
 **Route wiring.** Routes receive a `CtrlParamRouter<TController>` (produced by `AdapterCtrl`) and call `.action("methodName")` to bind a controller method. Passing an empty string or non-existent method name causes a 500 at runtime — always pass a real method key.
 

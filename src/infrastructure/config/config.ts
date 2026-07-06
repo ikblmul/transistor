@@ -14,6 +14,10 @@ const config = {
     secret: process.env.JWT_SECRET || "forestraq-local-secret",
     expiresInSeconds: Number(process.env.JWT_EXPIRES_IN_SECONDS || 3600),
   },
+
+  rabbitmq: {
+    url: process.env.RABBITMQ_URL || "amqp://localhost",
+  },
 };
 
 export default config;

@@ -8,13 +8,19 @@ import express, { requireControllers } from "./infrastructure/adapter/webserver/
 import AuthController from "./infrastructure/adapter/controller/auth-controller";
 import UserController from "./infrastructure/adapter/controller/user-controller";
 import RoleController from "./infrastructure/adapter/controller/role-controller";
+import { UserRegisteredHandler } from "./domain/events/handlers/user-registered-handler";
+import { IEventHandler } from "./domain/interfaces/messaging";
 
 interface InputBootstrap {
   sqlDatasource: DataSource;
   appExpress: Express;
 }
 
-const bootstrap = ({ appExpress, sqlDatasource }: InputBootstrap) => {
+interface BootstrapResult {
+  eventHandlers: IEventHandler[];
+}
+
+const bootstrap = ({ appExpress, sqlDatasource }: InputBootstrap): BootstrapResult => {
   const userRepository = new UserRepositoryImpl(sqlDatasource);
   const roleRepository = new RoleRepositoryImpl(sqlDatasource);
 
@@ -28,6 +34,13 @@ const bootstrap = ({ appExpress, sqlDatasource }: InputBootstrap) => {
   };
 
   express(appExpress, controllers);
+
+  const eventHandlers: IEventHandler[] = [
+    new UserRegisteredHandler(),
+    // add more handlers here
+  ];
+
+  return { eventHandlers };
 };
 
 export default bootstrap;

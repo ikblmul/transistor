@@ -1,15 +1,11 @@
-// import dotenv from "dotenv";
-// import dot env first time
 require("dotenv").config();
-
-// console.log(process.env);
 
 import express, { Express } from "express";
 import CreateSqlConnection from "./data-sources/impl/data-source-postgres";
 import config from "./infrastructure/config/config";
 import bootstrap from "./bootstrap";
+import { startConsumer } from "./infrastructure/messaging/rabbitmq";
 
-// Initianting All Dependencies connection
 const app: Express = express();
 const port = process.env.PORT || 8000;
 
@@ -21,11 +17,15 @@ const mysqlConnection = CreateSqlConnection({
   port: config.database.port,
 });
 
-bootstrap({
+const { eventHandlers } = bootstrap({
   appExpress: app,
   sqlDatasource: mysqlConnection,
 });
 
 app.listen(port, () => {
   console.log(`Listening on port ${port}`);
+});
+
+startConsumer(eventHandlers).catch((err) => {
+  console.error("[RabbitMQ] Failed to start consumer:", err);
 });
