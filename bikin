@@ -1,4 +1,4 @@
-1. `setup` `init` [projectName]
+1. `setup init` [projectName]
 
 call setup init, that create transistor.yml to setup, which is the file that hold your configuration cli
 
@@ -16,4 +16,29 @@ and then after that ask the user in cli to which ai agent they use like cli radi
 
 and after user chose, then save it in transistor.yml in ai-agent.provider
 
-2.
+then ask for package builder that they using 
+
+- pnpm (default)
+- npm
+- yarn
+
+and save it to transistor tools.package-manager
+
+after that copy `claude.md` on project base on ai agent they select base on they format
+
+2. `vibe`
+
+after user type command vibe, check if agentic cli user choose if not found tell user "the agentic cli you choose not found, please install [agentic-cli-name]"
+
+and user input in cli, after enter please execute claude with predefine command like this but improve to you 
+
+"read rule md first, then if the user want to create and api, please following this rule, 
+
+first if user is not providing a response that contain like 
+
+`username:string,required,db:notnull` please create input again that user must fill it
+
+second create migration -> create model -> create repository -> create usecase -> validation -> create controller -> and then create route, base on user needs
+
+if graphify found please run it for create index of new api
+"
