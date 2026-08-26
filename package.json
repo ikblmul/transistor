@@ -1,6 +1,6 @@
 {
   "name": "@conf09/transistor",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Clean Architecture boilerplate CLI — scaffold, generate, and vibe",
   "main": "dist/index.js",
   "bin": {
