@@ -5,7 +5,7 @@ TypeScript Clean Architecture boilerplate + CLI. Scaffold projects, generate res
 ## Install
 
 ```bash
-npm install -g @conf09/transistor
+npm install -g @conf09/transistor@0.0.6
 ```
 
 ## Commands
